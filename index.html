@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Velvet Solitaire</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20x%3D%276%27%20y%3D%274%27%20width%3D%2752%27%20height%3D%2756%27%20rx%3D%279%27%20fill%3D%27%23094832%27%20stroke%3D%27%23e6c269%27%20stroke-width%3D%273.5%27%2F%3E%3Cpath%20d%3D%27M32%2015c4%208%2015%2014%2015%2022a9%209%200%200%201-13%208c0%204%202%206%204%208H26c2-2%204-4%204-8a9%209%200%200%201-13-8c0-8%2011-14%2015-22z%27%20fill%3D%27%23f8e4a8%27%2F%3E%3C%2Fsvg%3E"
+    />
+    <!-- Official YouTube Playables SDK v1 (MUST be the very first script in head; never overwrite window.ytgame) -->
+    <script src="https://www.youtube.com/game_api/v1"></script>
+  </head>
+  <body>
+    <div id="app" data-layout="landscape">
+      <!-- Unified Responsive Top HUD -->
+      <header class="hud-top" aria-label="Game status and controls">
+        <div class="hud-brand">
+          <span class="brand-spade" aria-hidden="true">♠</span>
+          <span class="brand-name">VELVET <span class="brand-sub">SOLITAIRE</span></span>
+        </div>
+
+        <div class="hud-stats" aria-label="Score and game metrics">
+          <div class="stat-pill">
+            <span class="stat-label">SCORE</span>
+            <strong id="hud-score" class="stat-value" data-testid="score">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">BEST</span>
+            <strong id="hud-best" class="stat-value stat-value--gold" data-testid="best-score">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">MOVES</span>
+            <strong id="hud-moves" class="stat-value" data-testid="moves">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">TIME</span>
+            <strong id="hud-timer" class="stat-value" data-testid="timer">0:00</strong>
+          </div>
+        </div>
+
+        <div class="hud-system">
+          <span id="audio-status" class="pill-status" data-testid="audio-status">SFX ON</span>
+          <button
+            type="button"
+            id="bgm-btn"
+            class="pill-btn"
+            data-testid="bgm-btn"
+            aria-label="Toggle lounge background music"
+          >
+            BGM OFF
+          </button>
+          <button
+            type="button"
+            id="pause-btn"
+            class="pill-btn pill-icon"
+            data-testid="pause-btn"
+            aria-label="Pause game"
+          >
+            ❚❚
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Emerald Velvet Card Table Canvas -->
+      <main id="canvas-stage" aria-label="Velvet Solitaire card table">
+        <canvas id="game-canvas"></canvas>
+        <button
+          type="button"
+          id="auto-complete-btn"
+          class="action-btn action-btn--gold auto-complete-fab is-hidden"
+          data-testid="auto-complete-btn"
+        >
+          <span class="btn-glyph" aria-hidden="true">★</span>
+          <span>Auto-Complete</span>
+        </button>
+        <div id="table-toast" class="table-toast" role="status" aria-live="polite"></div>
+      </main>
+
+      <!-- Bottom Action Dock -->
+      <footer class="hud-actions" aria-label="Card table actions">
+        <button type="button" id="undo-btn" class="action-btn" data-testid="undo-btn" disabled>
+          <span class="btn-glyph" aria-hidden="true">↶</span>
+          <span>Undo</span>
+        </button>
+        <button type="button" id="hint-btn" class="action-btn" data-testid="hint-btn">
+          <span class="btn-glyph" aria-hidden="true">✦</span>
+          <span>Hint</span>
+        </button>
+        <button type="button" id="new-deal-btn" class="action-btn" data-testid="new-deal-btn">
+          <span class="btn-glyph" aria-hidden="true">↻</span>
+          <span>New Deal</span>
+        </button>
+      </footer>
+
+      <!-- Title Overlay -->
+      <section id="overlay-title" class="modal-backdrop is-open" data-testid="title-overlay">
+        <div class="modal-card modal-card--title">
+          <div class="modal-emblem" aria-hidden="true">
+            <span class="emblem-suit">♠</span>
+            <span class="emblem-suit emblem-suit--red">♥</span>
+            <span class="emblem-suit emblem-suit--red">♦</span>
+            <span class="emblem-suit">♣</span>
+          </div>
+          <div class="modal-kicker">KLONDIKE PARLOR EDITION</div>
+          <h1 class="modal-title">VELVET <span>SOLITAIRE</span></h1>
+          <p class="modal-desc">
+            Classic Draw-1 Klondike on emerald velvet. Tap any playable card to glide it home, or
+            drag full runs onto the foundations.
+          </p>
+          <div class="title-best-pill">
+            <span>BEST SCORE</span>
+            <strong id="title-best-value">0</strong>
+          </div>
+          <button type="button" id="btn-play" class="cta-btn" data-testid="play-btn">
+            DEAL CARDS
+          </button>
+          <div class="modal-foot-hint">Tap to smart-move · Drag stacks · Space / Enter to deal</div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="modal-backdrop" data-testid="pause-overlay">
+        <div class="modal-card">
+          <div class="modal-kicker">PAUSED</div>
+          <h2 class="modal-title">TABLE <span>HOLD</span></h2>
+          <p id="pause-subtext" class="modal-desc">Your velvet hand is preserved.</p>
+          <div id="pause-actions" class="modal-actions">
+            <button type="button" id="btn-resume" class="cta-btn" data-testid="resume-btn">
+              RESUME
+            </button>
+            <button
+              type="button"
+              id="btn-pause-restart"
+              class="secondary-btn"
+              data-testid="pause-restart-btn"
+            >
+              NEW DEAL
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Victory Overlay -->
+      <section id="overlay-victory" class="modal-backdrop" data-testid="victory-overlay">
+        <div class="modal-card modal-card--victory">
+          <div class="modal-kicker modal-kicker--gold">ROYAL VICTORY · +100 BONUS</div>
+          <h2 class="modal-title">TABLE <span>CLEARED</span></h2>
+          <div class="victory-stats">
+            <div class="v-stat">
+              <span>SCORE</span>
+              <strong id="victory-score" class="text-gold">0</strong>
+            </div>
+            <div class="v-stat">
+              <span>BEST</span>
+              <strong id="victory-best">0</strong>
+            </div>
+            <div class="v-stat">
+              <span>MOVES</span>
+              <strong id="victory-moves">0</strong>
+            </div>
+            <div class="v-stat">
+              <span>TIME</span>
+              <strong id="victory-time">0:00</strong>
+            </div>
+          </div>
+          <button type="button" id="btn-replay" class="cta-btn" data-testid="replay-btn">
+            PLAY AGAIN
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
